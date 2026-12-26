@@ -1,9 +1,10 @@
 #include "Editor.h"
+#include "Art.h"
 using namespace juce;
 
 static constexpr int designWidth = 960, designHeight = 800, panelWidth = 640;
-static const Colour metal { 0xffd3d6cf }, ink { 0xff1b1d1e }, black { 0xff17191a }, lit { 0xfff6e7b4 }, red { 0xffb5342a },
-                    side { 0xff2a3034 }, pale { 0xffe4e6e0 }, dim { 0xff9aa5a8 };
+static const Colour ink { 0xff1b1d1e }, black { 0xff17191a }, lit { 0xfff6e7b4 }, red { 0xffb5342a },
+                    pale { 0xffe4e6e0 }, dim { 0xff9aa5a8 };
 // Read from the drawing in the manual: the scale takes up 220 degrees, with its middle at the top.
 static constexpr float sweep = MathConstants<float>::pi * 220 / 180, knobSweep = MathConstants<float>::pi * 280 / 180;
 
@@ -21,15 +22,26 @@ PanelLook::PanelLook()
 
 void PanelLook::drawRotarySlider (Graphics& g, int x, int y, int w, int h, float pos, float start, float end, Slider& s)
 {
-    const auto r = Rectangle<int> (x, y, w, h).toFloat();
-    const float d = jmin (r.getWidth(), r.getHeight()) - 4;
-    const auto c = r.getCentre();
-    const auto knob = Rectangle<float> (d, d).withCentre (c);
-    g.setColour (Colours::black.withAlpha (0.25f)); g.fillEllipse (knob.translated (1.5f, 2.5f));
-    g.setGradientFill (ColourGradient (Colour (0xff3a3d3f), knob.getTopLeft(), black, knob.getBottomRight(), false)); g.fillEllipse (knob);
-    g.setColour (s.hasKeyboardFocus (true) ? lit : Colours::white.withAlpha (0.12f)); g.drawEllipse (knob.reduced (d * 0.12f), 1.2f);
-    const auto tip = c.getPointOnCircumference (d * 0.37f, start + pos * (end - start));
-    g.setColour (Colours::white); g.fillEllipse (Rectangle<float> (d * 0.11f, d * 0.11f).withCentre (tip));
+    const auto c = Rectangle<int> (x, y, w, h).toFloat().getCentre(); const float radius = (float) jmin (w, h) / 2 / 1.2f;
+    art::knob (g, c, radius, start + pos * (end - start));
+    if (s.hasKeyboardFocus (true)) { g.setColour (red); g.drawEllipse (Rectangle<float> (2 * radius, 2 * radius).withCentre (c).expanded (1.5f), 1.2f); }
+}
+
+void PanelLook::drawLinearSlider (Graphics& g, int x, int y, int w, int h, float pos, float, float, Slider::SliderStyle, Slider& s)
+{
+    // A slot cut in the plate, with an aluminium knob riding in it.
+    const auto slot = Rectangle<float> ((float) x, (float) y + (float) h / 2 - 2.5f, (float) w, 5);
+    g.setColour (Colours::white.withAlpha (0.14f)); g.fillRoundedRectangle (slot.translated (0, 1), 2.5f); g.setColour (Colour (0xff08090a)); g.fillRoundedRectangle (slot, 2.5f);
+    g.setColour (lit.withAlpha (0.55f)); g.fillRoundedRectangle (slot.withRight (pos).reduced (0, 1.5f), 1);
+    art::turned (g, art::knobs(), 36, 0, { pos, slot.getCentreY() }, s.hasKeyboardFocus (true) ? 9.5f : 8.5f);
+}
+
+void PanelLook::drawComboBox (Graphics& g, int w, int h, bool, int, int, int, int, ComboBox& box)
+{
+    const auto r = Rectangle<float> (0, 0, (float) w, (float) h).reduced (0.5f);
+    g.setColour (Colour (0xff0d0f10)); g.fillRoundedRectangle (r, 3);
+    g.setColour (box.hasKeyboardFocus (true) ? lit : Colours::white.withAlpha (0.16f)); g.drawRoundedRectangle (r, 3, 1);
+    Path arrow; const float cx = (float) w - 15, cy = (float) h / 2; arrow.addTriangle (cx - 4.5f, cy - 2.5f, cx + 4.5f, cy - 2.5f, cx, cy + 3.5f); g.setColour (dim); g.fillPath (arrow);
 }
 
 void PanelLook::drawToggleButton (Graphics& g, ToggleButton& b, bool over, bool)
@@ -39,23 +51,14 @@ void PanelLook::drawToggleButton (Graphics& g, ToggleButton& b, bool over, bool)
     const auto style = b.getName();
     if (style == "tick")
     {
-        const auto lamp = Rectangle<float> (14, 14).withCentre ({ 12, r.getCentreY() });
-        g.setColour (on ? lit : black); g.fillEllipse (lamp);
-        g.setColour (over ? pale : dim); g.drawEllipse (lamp, 1.2f);
+        const Point<float> c (12, r.getCentreY()); g.setColour (Colours::white.withAlpha (over ? 0.45f : 0.22f)); g.fillEllipse (Rectangle<float> (16, 16).withCentre (c));
+        g.setColour (Colour (0xff08090a)); g.fillEllipse (Rectangle<float> (13.6f, 13.6f).withCentre (c)); art::lamp (g, c, 5, lit, on ? 1.0f : 0.0f);
         g.setColour (pale); g.setFont (FontOptions (14.0f)); g.drawText (b.getButtonText(), r.withTrimmedLeft (28), Justification::centredLeft);
         return;
     }
-    const auto c = r.getCentre(); const float d = jmin (r.getWidth(), r.getHeight()) - 4;
-    const auto body = Rectangle<float> (d, d).withCentre (c);
-    g.setColour (Colours::black.withAlpha (0.25f)); g.fillEllipse (body.translated (1, 2));
-    g.setColour (black); g.fillEllipse (body);
-    if (style == "lever")
-    {
-        g.setColour (Colour (0xffc9ccc8)); g.drawEllipse (body.reduced (4), 2);
-        g.drawLine ({ c, c.translated (0, on ? -d * 0.42f : d * 0.42f) }, 6);
-    }
-    else { g.setColour (on ? red : Colour (0xff34383a)); g.fillEllipse (body.reduced (on ? d * 0.17f : d * 0.12f)); }
-    if (over) { g.setColour (red.withAlpha (0.6f)); g.drawEllipse (body, 1.5f); }
+    const auto c = r.getCentre(); const float radius = jmin (r.getWidth(), r.getHeight()) / 2 / 1.2f;
+    art::round (g, style == "lever" ? on ? art::lever_up() : art::lever_down() : on ? art::button_down() : art::button_up(), c, radius);
+    if (over || b.hasKeyboardFocus (true)) { g.setColour (red.withAlpha (0.6f)); g.drawEllipse (Rectangle<float> (2 * radius, 2 * radius).withCentre (c).expanded (1), 1.2f); }
 }
 
 DialView::DialView (OscillatorProcessor& p) : processor (p), dial (*p.state.getParameter ("dial"))
@@ -112,10 +115,6 @@ void DialView::paint (Graphics& g)
 {
     const auto r = getLocalBounds().toFloat().reduced (3);
     const auto c = r.getCentre(); const float R = r.getWidth() / 2;
-    g.setColour (black); g.fillEllipse (r);
-    const auto face = r.reduced (R * 0.09f);
-    g.setGradientFill (ColourGradient (Colour (0xfffbf1cd), c, Colour (0xffe9d79c), face.getTopLeft(), true)); g.fillEllipse (face);
-
     // The main scale.
     g.setColour (ink);
     const float edge = R * 0.86f;
@@ -129,7 +128,7 @@ void DialView::paint (Graphics& g)
             g.drawLine ({ c.getPointOnCircumference (edge, a), c.getPointOnCircumference (edge - R * (whole ? 0.075f : half ? 0.055f : 0.035f), a) }, whole ? 1.5f : 0.8f);
         }
     g.setFont (FontOptions (R * 0.066f));
-    for (int hz : { 20, 30, 40, 50, 70, 100, 150, 200, 300, 400, 500, 700, 1000, 1500, 2000, 3000, 4000, 5000, 7000, 10000, 15000, 20000 })
+    for (int hz : { 20, 30, 50, 70, 100, 150, 200, 300, 500, 700, 1000, 1500, 2000, 3000, 5000, 7000, 10000, 15000, 20000 })
         g.drawText (String (hz), Rectangle<float> (60, 16).withCentre (c.getPointOnCircumference (R * 0.70f, dialAngle (bfo::toDial (hz)))), Justification::centred);
     g.setFont (FontOptions (R * 0.06f));
 
@@ -146,34 +145,26 @@ void DialView::paint (Graphics& g)
     const float inc = processor.state.getRawParameterValue ("increment")->load(), ix = jmap (inc, -50.0f, 50.0f, strip.getX(), strip.getRight());
     g.setColour (red); g.drawLine (ix, strip.getY() - 9, ix, strip.getY() + 8, 2);
 
-    // Where the tone is this moment, faintly; then the pointer.
+    // The pointer. While the tone is somewhere else, as when it wobbles, a red hand shows where.
     const auto hand = [&] (double x, Colour colour, float width)
     {
         if (x < -0.06 || x > 1.06) return;
-        g.setColour (colour); g.drawLine ({ c.getPointOnCircumference (R * 0.30f, dialAngle (x)), c.getPointOnCircumference (R * 0.84f, dialAngle (x)) }, width);
+        g.setColour (colour); g.drawLine ({ c.getPointOnCircumference (R * 0.45f, dialAngle (x)), c.getPointOnCircumference (R * 0.84f, dialAngle (x)) }, width);
     };
     const double now = std::abs ((double) processor.shownHz.load());
-    hand (now > 0 ? jlimit (-0.05, 1.05, bfo::toDial (jmax (1.0, now))) : 0.0, red.withAlpha (0.45f), 5);
     const bool keys = processor.state.getRawParameterValue ("keys")->load() > 0.5f;
-    hand (keys ? jlimit (-0.05, 1.05, (double) processor.shownDial.load()) : (double) dial.getValue(), ink, 2);
+    const double set = keys ? jlimit (-0.05, 1.05, (double) processor.shownDial.load()) : (double) dial.getValue(), tone = now > 0 ? jlimit (-0.05, 1.05, bfo::toDial (jmax (1.0, now))) : 0.0;
+    if (std::abs (tone - set) > 0.004) hand (tone, red.withAlpha (0.75f), 3);
+    hand (set, ink, 2);
 
-    const auto hub = Rectangle<float> (R * 0.62f, R * 0.62f).withCentre (c);
-    g.setColour (Colours::black.withAlpha (0.25f)); g.fillEllipse (hub.translated (2, 4));
-    g.setGradientFill (ColourGradient (Colour (0xff3d4143), hub.getTopLeft(), black, hub.getBottomRight(), false)); g.fillEllipse (hub);
-    g.setColour (Colours::white); g.drawEllipse (hub.reduced (R * 0.1f), 1.5f);
-    g.setFont (FontOptions (R * 0.115f, Font::bold));
-    g.drawText (now >= 10000 ? String (now, 0) : String (now, 1), hub.translated (0, -R * 0.03f), Justification::centred);
-    g.setFont (FontOptions (R * 0.06f)); g.drawText ("c/s", hub.translated (0, R * 0.08f), Justification::centred);
+    art::turned (g, art::hubs(), 72, dialAngle (set), c, R * 0.31f);
+    g.setColour (lit); g.setFont (FontOptions (R * 0.115f, Font::bold));
+    g.drawText (now >= 10000 ? String (now, 0) : String (now, 1), Rectangle<float> (R * 0.6f, R * 0.3f).withCentre (c), Justification::centred);
 }
 
 void MeterView::paint (Graphics& g)
 {
-    auto r = getLocalBounds().toFloat();
-    g.setColour (Colour (0xffb9bdb6)); g.fillRoundedRectangle (r, 9);
-    g.setColour (ink.withAlpha (0.35f)); for (float y = 8; y < r.getBottom() - 4; y += 6) g.drawHorizontalLine ((int) y, 4, r.getRight() - 4);
-    const auto glass = r.reduced (14, 14).withTrimmedBottom (26);
-    g.setColour (lit); g.fillRoundedRectangle (glass, 6); g.setColour (ink); g.drawRoundedRectangle (glass, 6, 1.5f);
-
+    const auto glass = getLocalBounds().toFloat().reduced (14, 14).withTrimmedBottom (26);
     Graphics::ScopedSaveState clip (g); g.reduceClipRegion (glass.toNearestInt());
     const Point<float> pivot (glass.getCentreX(), glass.getBottom() + 34); const float R = glass.getHeight() + 14, span = 0.88f;
     auto angle = [&] (float x) { return (x - 0.5f) * span * 1.6f; };
@@ -187,7 +178,8 @@ void MeterView::paint (Graphics& g)
     }
     g.drawText ("dB", glass.withTrimmedTop (glass.getHeight() * 0.58f).withHeight (12), Justification::centred);
     const float x = jlimit (0.0f, 1.08f, processor.shownMeter.load());
-    g.setColour (red); g.drawLine ({ pivot, pivot.getPointOnCircumference (R - 3, angle (x)) }, 1.6f);
+    const Line<float> needle (pivot, pivot.getPointOnCircumference (R - 3, angle (x)));
+    g.setColour (Colours::black.withAlpha (0.18f)); g.drawLine (Line<float> (needle.getStart().translated (2, 3), needle.getEnd().translated (2, 3)), 1.6f); g.setColour (red); g.drawLine (needle, 1.6f);
 }
 
 void OscillatorEditor::words (const String& t, Rectangle<int> r, float size, bool light) { captions.push_back ({ t, r, size, light }); }
@@ -201,22 +193,22 @@ void OscillatorEditor::panelKnob (const char* id, const String& caption, Point<i
     s.setTitle (caption); s.setPopupDisplayEnabled (true, true, this);
     k->link = std::make_unique<State::SliderAttachment> (processor.state, id, s);
     k->marks = marks;
-    content.addAndMakeVisible (s); s.setBounds (Rectangle<int> (size, size).withCentre (c));
+    content.addAndMakeVisible (s); s.setBounds (Rectangle<int> (size, size).expanded (size / 10).withCentre (c)); k->size = size;
     const int lines = caption.containsChar ('\n') ? 2 : 1;
-    words (caption, Rectangle<int> (130, 14 * lines).withCentre ({ c.x, c.y - size / 2 - 24 - 7 * lines }), 12);
+    words (caption, Rectangle<int> (130, 14 * lines).withCentre ({ c.x, c.y - size / 2 - (marks.isEmpty() ? 8 : 24) - 7 * lines }), 12);
     if (foot.isNotEmpty()) words (foot, Rectangle<int> (110, 14).withCentre ({ c.x, c.y + size / 2 + 22 }), 12);
 }
 
 void OscillatorEditor::panelSwitch (const char* id, const String& caption, Point<int> c, const char* style)
 {
     auto* t = toggles.add (new Toggle);
-    const int size = String (style) == "lever" ? 38 : 34;
+    const bool lever = String (style) == "lever"; const int size = lever ? 44 : 34;
     t->button.setName (style); t->button.setTitle (caption.replaceCharacter ('\n', ' ')); t->button.setTooltip (t->button.getTitle());
     t->link = std::make_unique<State::ButtonAttachment> (processor.state, id, t->button);
-    content.addAndMakeVisible (t->button); t->button.setBounds (Rectangle<int> (size, size).withCentre (c));
+    content.addAndMakeVisible (t->button); t->button.setBounds (Rectangle<int> (size, size).expanded (size / 10).withCentre (c));
     const int lines = caption.containsChar ('\n') ? 2 : 1;
-    words (caption, Rectangle<int> (110, 14 * lines).withCentre ({ c.x, c.y - size / 2 - 7 * lines - (size == 38 ? 14 : 2) }), 12);
-    if (size == 38) { words ("On", Rectangle<int> (40, 12).withCentre ({ c.x, c.y - 26 }), 10.5f); words ("Off", Rectangle<int> (40, 12).withCentre ({ c.x, c.y + 27 }), 10.5f); }
+    words (caption, Rectangle<int> (110, 14 * lines).withCentre ({ c.x, c.y - size / 2 - 7 * lines - (lever ? 16 : 2) }), 12);
+    if (lever) { words ("On", Rectangle<int> (40, 12).withCentre ({ c.x, c.y - 31 }), 10.5f); words ("Off", Rectangle<int> (40, 12).withCentre ({ c.x, c.y + 32 }), 10.5f); }
 }
 
 void OscillatorEditor::addition (const char* id, const String& caption, Rectangle<int> r)
@@ -253,11 +245,11 @@ OscillatorEditor::OscillatorEditor (OscillatorProcessor& p) : AudioProcessorEdit
     content.addAndMakeVisible (dial); dial.setBounds (165, 210, 310, 310);
     content.addAndMakeVisible (meter); meter.setBounds (215, 26, 210, 160);
 
-    words ("Beat Frequency Oscillator", { 22, 24, 180, 18 }, 14);
-    words ("after the Type 1022", { 22, 42, 180, 16 }, 12);
+    words ("Beat Frequency Oscillator", { 28, 34, 180, 18 }, 14);
+    words ("after the Type 1022", { 28, 52, 180, 16 }, 12);
 
     panelSwitch ("scan", "Automatic\nScanning", { 84, 180 }, "lever");
-    panelKnob ("increment", "Frequency\nIncrement", { 84, 350 }, 62, { "-50", "", "0", "", "+50" }, "c/s");
+    panelKnob ("increment", "Frequency\nIncrement", { 84, 350 }, 62, {});             // its scale is at the foot of the dial, as on the original
     panelSwitch ("reference", "1000 c/s\nRef. Signal", { 84, 500 }, "button");
 
     panelKnob ("attenuator", "Attenuator", { 552, 134 }, 74, { "-100", "-90", "-80", "-70", "-60", "-50", "-40", "-30", "-20", "-10", "0" }, "dB");
@@ -297,8 +289,10 @@ OscillatorEditor::OscillatorEditor (OscillatorProcessor& p) : AudioProcessorEdit
 void OscillatorEditor::timerCallback()
 {
     const int heard = processor.notesHeard; glow = heard != notesSeen ? 12 : jmax (0, glow - 1); notesSeen = heard;
-    repaint (Rectangle<float> (panelWidth + 100, (float) keyboardY, 220, 22).transformedBy (content.getTransform()).toNearestInt());
-    dial.repaint(); meter.repaint(); repaint (Rectangle<float> (480, 420, 150, 100).transformedBy (content.getTransform()).toNearestInt()); }
+    const auto refresh = [this] (Rectangle<float> r) { repaint (r.transformedBy (content.getTransform()).getSmallestIntegerContainer()); };
+    refresh ({ designWidth - 160.0f, (float) keyboardY - 6, 156, 36 }); refresh ({ 490, 420, 124, 60 });
+    dial.repaint(); meter.repaint();
+}
 
 void OscillatorEditor::resized()
 {
@@ -306,51 +300,47 @@ void OscillatorEditor::resized()
     content.setTransform (AffineTransform::scale ((float) getWidth() / designWidth));
 }
 
-void OscillatorEditor::paint (Graphics& g)
+/** The metal and all the lettering that never changes. */
+void OscillatorEditor::paintFront (Graphics& g)
 {
-    g.fillAll (side);
-    g.addTransform (content.getTransform());
-    const Rectangle<float> front (0, 0, panelWidth, designHeight);
-    g.setGradientFill (ColourGradient (metal.brighter (0.15f), front.getTopLeft(), metal.darker (0.08f), front.getBottomRight(), false)); g.fillRect (front);
-    g.setColour (black); g.drawRect (front.reduced (5), 2); g.setColour (ink.withAlpha (0.4f)); g.drawRect (front.reduced (10), 1);
-    for (auto c : { Point<float> (24, 780), { 616, 780 } })
-    {
-        g.setColour (Colour (0xff9da19b)); g.fillEllipse (Rectangle<float> (12, 12).withCentre (c));
-        g.setColour (ink); g.drawLine (c.x - 4, c.y - 3, c.x + 4, c.y + 3, 1.5f);
-    }
-
+    g.setImageResamplingQuality (Graphics::highResamplingQuality); g.drawImage (art::front(), Rectangle<float> (0, 0, designWidth, designHeight));
     for (auto& c : captions)
     {
-        g.setColour (c.light ? dim : ink); g.setFont (FontOptions (c.size));
+        g.setColour (c.light ? pale.withAlpha (0.8f) : ink); g.setFont (FontOptions (c.size));
         if (c.light) g.drawText (c.text, c.area, Justification::centredLeft);
         else g.drawFittedText (c.text, c.area, Justification::centred, 2);
     }
     g.setFont (FontOptions (11.0f)); g.setColour (ink);
-    for (auto* k : knobs) if (! k->marks.isEmpty())
+    for (auto* k : knobs) for (int i = 0; i < k->marks.size(); ++i)
     {
-        const auto r = k->slider.getBounds().toFloat();
-        for (int i = 0; i < k->marks.size(); ++i)
-        {
-            const float a = ((float) i / (float) (k->marks.size() - 1) - 0.5f) * knobSweep, R = r.getWidth() / 2;
-            g.fillEllipse (Rectangle<float> (3, 3).withCentre (r.getCentre().getPointOnCircumference (R + 3, a)));
-            g.drawText (k->marks[i], Rectangle<float> (34, 12).withCentre (r.getCentre().getPointOnCircumference (R + 15, a)), Justification::centred);
-        }
+        const auto c = k->slider.getBounds().toFloat().getCentre();
+        const float a = ((float) i / (float) (k->marks.size() - 1) - 0.5f) * knobSweep, R = (float) k->size / 2;
+        g.fillEllipse (Rectangle<float> (3, 3).withCentre (c.getPointOnCircumference (R + 3, a)));
+        g.drawText (k->marks[i], Rectangle<float> (34, 12).withCentre (c.getPointOnCircumference (R + 15, a)), Justification::centred);
     }
+    for (auto& [text, y] : headings) { g.setColour (lit); g.setFont (FontOptions (15.0f, Font::bold)); g.drawText (text, panelWidth + 24, y, 200, 20, Justification::centredLeft); }
+}
 
-    // A lamp that dims with the compressor's hold on the tone.
+void OscillatorEditor::paint (Graphics& g)
+{
+    // Kept at the size it is shown, as the meter and dial redraw parts of it thirty times a second.
+    const float dense = jlimit (1.0f, 4.0f, g.getInternalContext().getPhysicalPixelScaleFactor());
+    const int w = roundToInt ((float) getWidth() * dense), h = roundToInt ((float) getHeight() * dense);
+    if (background.getWidth() != w || background.getHeight() != h)
+    {
+        background = Image (Image::RGB, w, h, false); Graphics b (background);
+        b.addTransform (AffineTransform::scale ((float) w / designWidth, (float) h / designHeight)); paintFront (b);
+    }
+    g.drawImage (background, getLocalBounds().toFloat());
+    g.addTransform (content.getTransform());
+
+    // Brightens with the compressor's hold on the tone.
     const float held = processor.shownReduction.load() / 50;
-    const auto lamp = Rectangle<float> (16, 16).withCentre ({ 552, 446 });
-    g.setColour (black); g.fillEllipse (lamp.expanded (2)); g.setColour (red.withMultipliedBrightness (0.35f + 0.9f * held)); g.fillEllipse (lamp);
-    g.setColour (ink); g.drawText (held > 0.002f ? "-" + String (held * 50, 0) + " dB" : "Compressor", Rectangle<float> (90, 14).withCentre ({ 552, 466 }), Justification::centred);
+    art::lamp (g, { 552, 446 }, 8, red, held > 0.002f ? jmin (1.0f, 0.3f + held) : 0.0f);
+    g.setColour (ink); g.setFont (FontOptions (11.0f)); g.drawText (held > 0.002f ? "-" + String (held * 50, 0) + " dB" : "Compressor", Rectangle<float> (90, 14).withCentre ({ 552, 468 }), Justification::centred);
 
     // Lights for each note that arrives, whatever Keys is set to.
-    const int last = processor.lastNote; const auto midiLamp = Rectangle<float> (11, 11).withCentre ({ designWidth - 30.0f, (float) keyboardY + 10 });
-    g.setColour (black); g.fillEllipse (midiLamp.expanded (2)); g.setColour (lit.withMultipliedBrightness (glow > 0 ? 1.0f : 0.25f)); g.fillEllipse (midiLamp);
-    g.setColour (dim); g.setFont (FontOptions (13.0f));
-    g.drawText (last < 0 ? "no MIDI yet" : "MIDI  " + MidiMessage::getMidiNoteName (last, true, true, 3), designWidth - 150, keyboardY, 108, 20, Justification::centredRight);
-
-    for (auto& [text, y] : headings)
-    {
-        g.setColour (lit); g.setFont (FontOptions (15.0f, Font::bold)); g.drawText (text, panelWidth + 24, y, 280, 20, Justification::centredLeft);
-    }
+    const int last = processor.lastNote; art::lamp (g, { designWidth - 30.0f, (float) keyboardY + 10 }, 5.5f, lit, (float) glow / 12);
+    g.setColour (pale.withAlpha (0.8f)); g.setFont (FontOptions (13.0f));
+    g.drawText (last < 0 ? "no MIDI yet" : "MIDI  " + MidiMessage::getMidiNoteName (last, true, true, 3), designWidth - 150, keyboardY, 104, 20, Justification::centredRight);
 }

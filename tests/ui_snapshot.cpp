@@ -1,4 +1,4 @@
-// Draws the window to a PNG, turns the dial with pretend mouse events, tries every preset and reports processing cost. Usage: ui_snapshot out.png [scale]
+// Draws the window to a PNG, turns the dial with pretend mouse events, tries every preset and reports processing cost. Usage: ui_snapshot out.png [scale [on]]
 #include "../plugin/Processor.h"
 #include <cstdio>
 using namespace juce;
@@ -42,6 +42,12 @@ int main (int argc, char** argv)
     }
     if (argc > 1)
     {
+        if (argc > 3)          // everything that has an "on", with the compressor working
+        {
+            for (auto* id : { "scan", "reference", "stop", "follow", "hum" }) p.state.getParameter (id)->setValueNotifyingHost (1);
+            p.state.getParameter ("compspeed")->setValueNotifyingHost (1); p.setRateAndBufferSizeDetails (48000, 256); p.prepareToPlay (48000, 256);
+            for (int i = 0; i < 400; ++i) { MidiBuffer m; for (int ch = 0; ch < b.getNumChannels(); ++ch) for (int s = 0; s < 256; ++s) b.setSample (ch, s, std::sin ((float) s * 0.196f)); if (i == 399) m.addEvent (MidiMessage::noteOn (1, 60, 1.0f), 0); p.processBlock (b, m); }
+        }
         std::unique_ptr<AudioProcessorEditor> e (p.createEditor());
         if (argc > 2) { const double s = String (argv[2]).getDoubleValue(); e->setSize (roundToInt (960 * s), roundToInt (800 * s)); }
         File f (File::getCurrentWorkingDirectory().getChildFile (String::fromUTF8 (argv[1]))); f.deleteFile();

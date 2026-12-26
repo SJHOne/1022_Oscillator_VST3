@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(Oscillator1022 VERSION 0.1.2 LANGUAGES C CXX)
+project(Oscillator1022 VERSION 0.2.0 LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -25,6 +25,10 @@ if(BFO_BUILD_PLUGIN)
     GIT_SHALLOW ON)
   FetchContent_MakeAvailable(JUCE)
 
+  # Rendered artwork, made by art/render.py and art/pack.py.
+  file(GLOB BFO_IMAGES CONFIGURE_DEPENDS art/images/*)
+  juce_add_binary_data(artwork HEADER_NAME ArtData.h NAMESPACE artdata SOURCES ${BFO_IMAGES})
+
   # One source, two plugins: an instrument, and an effect whose track drives Ext. Mod. and the compressor.
   # The codes identify the plugins inside saved songs. Never change them.
   function(bfo_add_plugin target name code synth categories)
@@ -43,7 +47,7 @@ if(BFO_BUILD_PLUGIN)
     target_compile_definitions(${target} PUBLIC
       JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_VST3_CAN_REPLACE_VST2=0)
     target_link_libraries(${target}
-      PRIVATE bfo_dsp juce::juce_audio_utils
+      PRIVATE bfo_dsp artwork juce::juce_audio_utils
       PUBLIC juce::juce_recommended_config_flags juce::juce_recommended_warning_flags)
   endfunction()
   bfo_add_plugin(Osc1022 "1022 Oscillator" Osc1 TRUE Instrument Synth)

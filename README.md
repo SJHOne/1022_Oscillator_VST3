@@ -9,6 +9,8 @@ Not made or endorsed by Brüel & Kjær or the BBC. Plan and sources: `IMPLEMENTA
 ## Code
 - `dsp/` the oscillator, plain C++17, no JUCE
 - `plugin/` JUCE 9 plugins and window
+- `art/` the metalwork: `render.py` models and renders it in Blender, `pack.py` gathers it into `art/images`, which is built in (`plugin/Art.h`). Everything that never moves is one picture; each moving part is one picture or one sheet, shared by all the controls like it.
+  Blender is needed only to change it: `blender -b --factory-startup -P art/render.py -- build/art`, then `python art/pack.py build/art` (needs Pillow)
 - `tests/` oscillator tests, VST3 host test, window test and snapshot
 - `release/` the release script and the words that go with it
 
@@ -18,6 +20,8 @@ As Crystal Palace: Visual Studio 2022 C++ tools with CMake. The first build down
     cmake -S . -B build/full -G "Visual Studio 17 2022" -A x64
     cmake --build build/full --config Release --parallel
     ctest --test-dir build/full -C Release -j4 --output-on-failure
+
+Or `sh tests/check.sh` in Git Bash: every check at once, pluginval too, with pictures of the window in `build/checks`.
 
 To use a copy of JUCE that is already here, add `-DFETCHCONTENT_SOURCE_DIR_JUCE=E:/Claude/CrystalPalace/build/full/_deps/juce-src` to the first line.
 The plugins are in `build/full/Osc1022_artefacts/Release/VST3` and `build/full/Osc1022FX_artefacts/Release/VST3`. Both should pass pluginval at strictness 10; unpack it in `tools/pluginval`, which is not in git.
