@@ -19,6 +19,7 @@ int main (int argc, char** argv)
         Head head; head.on = mode == 2; p->setPlayHead (&head); if (mode == 1) p->enableAllBuses();
         p->setRateAndBufferSizeDetails (48000, 512); p->prepareToPlay (48000, 512);
         AudioBuffer<float> b (jmax (2, p->getTotalNumInputChannels(), p->getTotalNumOutputChannels()), 512);
+        if (! std::isinf (p->getTailLengthSeconds())) { ++failures; std::printf ("FAIL  says that it stops without input\n"); }
         const int channel = mode == 4 ? 10 : 1; float before = 0, during = 0, after = 0, last = 0; int rising = 0;
         for (int k = 0; k < 300; ++k)
         {
