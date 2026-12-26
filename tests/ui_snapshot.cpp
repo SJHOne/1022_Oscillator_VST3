@@ -38,6 +38,8 @@ int main (int argc, char** argv)
         set (100); drag (-40, -40 + 220.0f / 3, ModifierKeys::leftButtonModifier | ModifierKeys::shiftModifier); expect (158.5f, "five times finer with Shift");
         set (15000); drag (0, 100, ModifierKeys::leftButtonModifier); expect (20000, "stops at the top");
         set (100); dial->mouseWheelMove (event (centre, 0), { 0, 1, false, false, false }); expect (141.3f, "the wheel");
+        const auto words = p.state.getParameter ("scanto")->getText (p.state.getParameter ("scanto")->convertTo0to1 (12345.6f), 64); const bool ok = words == "12346"; failures += ! ok;
+        std::printf ("%s  whole numbers are written whole: %s\n", ok ? "ok  " : "FAIL", words.toRawUTF8());
         p.usePreset (1);
     }
     if (argc > 1)

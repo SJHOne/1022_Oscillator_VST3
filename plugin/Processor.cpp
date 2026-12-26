@@ -18,7 +18,7 @@ static AudioProcessorValueTreeState::ParameterLayout makeParameters()
     {
         layout.add (std::make_unique<AudioParameterFloat> (ParameterID (id, 1), name, r, def,
             AudioParameterFloatAttributes().withLabel (unit)
-                .withStringFromValueFunction ([places] (float v, int) { return String (v, places); })));
+                .withStringFromValueFunction ([places] (float v, int) { return places > 0 ? String (v, places) : String (roundToInt (v)); })));
     };
     auto toggle = [&] (const char* id, const char* name, bool def) { layout.add (std::make_unique<AudioParameterBool> (ParameterID (id, 1), name, def)); };
     auto choice = [&] (const char* id, const char* name, StringArray items, int def) { layout.add (std::make_unique<AudioParameterChoice> (ParameterID (id, 1), name, items, def)); };

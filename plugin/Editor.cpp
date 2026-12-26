@@ -159,7 +159,7 @@ void DialView::paint (Graphics& g)
 
     art::turned (g, art::hubs(), 48, dialAngle (set), c, R * 0.31f);
     g.setColour (lit); g.setFont (FontOptions (R * 0.115f, Font::bold));
-    g.drawText (now >= 10000 ? String (now, 0) : String (now, 1), Rectangle<float> (R * 0.6f, R * 0.3f).withCentre (c), Justification::centred);
+    g.drawText (now >= 10000 ? String (roundToInt (now)) : String (now, 1), Rectangle<float> (R * 0.6f, R * 0.3f).withCentre (c), Justification::centred);
 }
 
 void MeterView::paint (Graphics& g)
@@ -337,7 +337,7 @@ void OscillatorEditor::paint (Graphics& g)
     // Brightens with the compressor's hold on the tone.
     const float held = processor.shownReduction.load() / 50;
     art::lamp (g, { 552, 446 }, 8, red, held > 0.002f ? jmin (1.0f, 0.3f + held) : 0.0f);
-    g.setColour (ink); g.setFont (FontOptions (11.0f)); g.drawText (held > 0.002f ? "-" + String (held * 50, 0) + " dB" : "Compressor", Rectangle<float> (90, 14).withCentre ({ 552, 468 }), Justification::centred);
+    g.setColour (ink); g.setFont (FontOptions (11.0f)); g.drawText (held > 0.002f ? "-" + String (roundToInt (held * 50)) + " dB" : "Compressor", Rectangle<float> (90, 14).withCentre ({ 552, 468 }), Justification::centred);
 
     // Lights for each note that arrives, whatever Keys is set to.
     const int last = processor.lastNote; art::lamp (g, { designWidth - 30.0f, (float) keyboardY + 10 }, 5.5f, lit, (float) glow / 12);
