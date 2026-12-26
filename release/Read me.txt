@@ -1,0 +1,22 @@
+1022 OSCILLATOR
+Two VST3 plugins for 64-bit Windows 10 or later: an instrument, and an effect ("FX").
+
+TO INSTALL
+1. Close your music program.
+2. Copy both ".vst3" folders into this one, making it if it is not there:
+     %LOCALAPPDATA%\Programs\Common\VST3
+   (Paste that line into the address bar of File Explorer.)
+3. Start your music program. If the plugins are not listed, scan for plugins again.
+
+THE INSTRUMENT plays from the keyboard, one note at a time. Set Modulation Frequency and Frequency Deviation for an alarm.
+Set Keys to Off, and the tone sounds all the time, as on the original.
+
+THE EFFECT replaces the sound of its track with the oscillator. The track's own sound can do two things:
+- shake the tone: turn Modulation Frequency to Ext., and Deviation up;
+- turn the tone down: choose a Compressor Speed.
+It sounds as soon as it is loaded. Oscillator Stop silences it.
+
+LICENCE
+Copyright (C) 2026 Stephen Hobley. Free software, with no warranty, under the GNU Affero General Public License, version 3: see LICENSE.txt and NOTICE.txt.
+
+Modelled on the Bruel & Kjaer Type 1022 from its instruction manual. Not made or endorsed by that company, or by the BBC.
