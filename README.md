@@ -1,10 +1,13 @@
 # 1022 Oscillator VST3
 
+<img width="1205" height="1073" alt="image" src="https://github.com/user-attachments/assets/a3405cf5-da66-4fb0-bb5e-ff28151a7b98" />
+
+
 A beat frequency oscillator, modelled on the Brüel & Kjær Type 1022 from its instruction manual. Two plugins from one source:
 - **1022 Oscillator**, an instrument played from the keyboard, with optional side-chains for Ext. Mod. and the compressor.
 - **1022 Oscillator FX**, an effect. The track's own sound goes to both of those sockets.
 
-Not made or endorsed by Brüel & Kjær or the BBC. Plan and sources: `IMPLEMENTATION_PLAN.md`.
+Not made or endorsed by Brüel & Kjær or the BBC.
 
 ## Code
 - `dsp/` the oscillator, plain C++17, no JUCE
