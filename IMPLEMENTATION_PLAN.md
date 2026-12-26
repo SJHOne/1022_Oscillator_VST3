@@ -1,6 +1,6 @@
 # 1022 Oscillator VST3: implementation plan
 
-**Status:** approved and built 2026-12-25, version 0.1.0, committed locally. Steps 1 and 3 to 7 done, except that nothing has been tried in Cubase; both plugins pass pluginval at strictness 10. **Waiting for Stephen:** step 2 (side-chains in Cubase), saving and exporting in Cubase, and listening. Step 8: presets, README and release script written, no release made; the script is untested. Step 9 not started.
+**Status:** approved and built 2026-12-25, version 0.1.0, committed locally. Steps 1 and 3 to 7 done, and Stephen reports that it "works really well in cubase" (2026-12-25); both plugins pass pluginval at strictness 10. **Not separately confirmed:** side-chains into the instrument (step 2), reopening a saved song, and two exports matching. Step 8: presets, README and release script written, no release made; the script is untested. Step 9 not started.
 **Written:** 2026-12-25
 **Related:** `E:\Claude\Ideas\radiophonic-workshop-studio.md` (phase 10), `E:\Claude\CrystalPalace` (the pattern to follow), `E:\Claude\RadiophonicStudio\dsp\Sources.h` (the existing Wobbulator)
 
