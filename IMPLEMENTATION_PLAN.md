@@ -95,7 +95,7 @@ Starting points: CMake, tests, state handling and release script from Crystal Pa
 6. **External modulation and compressor.** *Done when:* full input gives ± 250 c/s, the four speeds measure correctly, and a drum loop ducks the tone.
 7. **Window.** *Done when:* everything works by mouse, and it is sharp at 100%, 150% and 200% scaling.
 8. **Presets and release.** Alarm, room warble, slow sweep, zero-beat clicks, voice-ducked tone. README, licence, installer zip as a draft release. *Done when:* a Cubase song reopens correctly and two exports are identical.
-9. **Optional: back into the Studio.** Copy `dsp/` in and finish phase 10. Existing projects must keep the sine wobble and the 1 c/s floor, so they sound the same.
+9. **Done 2026-12-25: back into the Studio** (`dsp/bfo` there; keys, compressor and outside modulation are not wired up). Copy `dsp/` in and finish phase 10. Existing projects must keep the sine wobble and the 1 c/s floor, so they sound the same.
 
 **First usable version:** steps 1, 3, 4 and 5 with a plain window.
 
