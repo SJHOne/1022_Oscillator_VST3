@@ -33,7 +33,7 @@ void PanelLook::drawLinearSlider (Graphics& g, int x, int y, int w, int h, float
     const auto slot = Rectangle<float> ((float) x, (float) y + (float) h / 2 - 2.5f, (float) w, 5);
     g.setColour (Colours::white.withAlpha (0.14f)); g.fillRoundedRectangle (slot.translated (0, 1), 2.5f); g.setColour (Colour (0xff08090a)); g.fillRoundedRectangle (slot, 2.5f);
     g.setColour (lit.withAlpha (0.55f)); g.fillRoundedRectangle (slot.withRight (pos).reduced (0, 1.5f), 1);
-    art::turned (g, art::knobs(), 36, 0, { pos, slot.getCentreY() }, s.hasKeyboardFocus (true) ? 9.5f : 8.5f);
+    art::round (g, art::thumb(), { pos, slot.getCentreY() }, s.hasKeyboardFocus (true) ? 9.5f : 8.5f);
 }
 
 void PanelLook::drawComboBox (Graphics& g, int w, int h, bool, int, int, int, int, ComboBox& box)
@@ -157,7 +157,7 @@ void DialView::paint (Graphics& g)
     if (std::abs (tone - set) > 0.004) hand (tone, red.withAlpha (0.75f), 3);
     hand (set, ink, 2);
 
-    art::turned (g, art::hubs(), 72, dialAngle (set), c, R * 0.31f);
+    art::turned (g, art::hubs(), 48, dialAngle (set), c, R * 0.31f);
     g.setColour (lit); g.setFont (FontOptions (R * 0.115f, Font::bold));
     g.drawText (now >= 10000 ? String (now, 0) : String (now, 1), Rectangle<float> (R * 0.6f, R * 0.3f).withCentre (c), Justification::centred);
 }

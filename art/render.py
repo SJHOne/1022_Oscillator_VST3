@@ -140,18 +140,24 @@ def turned(o, step, steps, flutes):
     for p in o: p.parent = e
     e.rotation_euler.z = -TAU / flutes * step / steps                     # clockwise
 
+def bakelite(): return material("bakelite", (.010, .0095, .009), .3, coat=.3)
+
 def knob(step):
-    """Solid aluminium, knurled in 36 flutes, so eight pictures of one flute's turn show it at any angle with the light standing still. The window engraves the mark."""
-    reset(2.45, 2.45, 300); floor(); body = material("knurl", (.56, .57, .575), .32, 1); top = material("top", (.62, .63, .635), .33, 1, aniso=.8, rings=.05)
-    turned([lathe("body", [(1, 0, 0), (1, .07, 0), (.98, .1, 0), (.955, .11, 0), (.95, .12, .085), (.90, .60, .085), (.86, .68, .045), (.80, .70, 0)], body, n=720, flutes=36, lid=False),
-            lathe("top", [(.805, .70, 0), (.79, .712, 0), (.74, .712, 0), (.72, .68, 0), (.004, .665, 0)], top)], step, 8, 36)
+    """Black Bakelite with 24 flutes, so ten pictures of one flute's turn show it at any angle with the light standing still. The window paints the white mark.
+    The top is a shallow dome: a hollow one catches the light in a streak that looks like a second mark."""
+    reset(2.45, 2.45, 300); floor()
+    turned([lathe("body", [(1, 0, 0), (1, .07, 0), (.985, .1, 0), (.93, .13, 0), (.92, .14, .07), (.88, .62, .07), (.865, .67, .055), (.84, .70, .03), (.81, .715, 0), (.77, .722, 0), (.5, .733, 0), (.25, .738, 0), (.004, .74, 0)], bakelite(), n=768, flutes=24)], step, 10, 24)
 
 def hub(step):
-    """The knob in the middle of the dial, with a dark window for the reading. 72 flutes, so five pictures."""
-    reset(2.45, 2.45, 440); floor(); body = material("knurl", (.66, .67, .675), .3, 1); ring = material("ring", ALU, .28, 1, aniso=.8, rings=.05)
-    turned([lathe("body", [(1, 0, 0), (1, .22, .035), (.975, .28, .025), (.95, .3, 0)], body, n=1440, flutes=72, lid=False),
-            lathe("ring", [(.955, .298, 0), (.94, .31, 0), (.80, .31, 0), (.77, .28, 0), (.765, .2, 0)], ring, lid=False),
-            lathe("window", [(.768, .2, 0), (.765, .205, 0), (.004, .205, 0)], material("window", (.004, .004, .0045), .6))], step, 5, 72)
+    """The knob in the middle of the dial, with a window for the reading. 48 flutes, so eight pictures."""
+    reset(2.45, 2.45, 440); floor()
+    turned([lathe("body", [(1, 0, 0), (1, .24, .04), (.975, .30, .03), (.94, .33, 0), (.82, .335, 0), (.785, .31, 0), (.77, .2, 0)], bakelite(), n=1152, flutes=48, lid=False),
+            lathe("window", [(.773, .2, 0), (.77, .205, 0), (.004, .205, 0)], material("window", (.004, .004, .0045), .6))], step, 8, 48)
+
+def thumb():
+    """A little aluminium knob for the sliders, which would be lost in black on the black plate."""
+    reset(2.45, 2.45, 120); floor(); body = material("knurl", (.56, .57, .575), .32, 1); top = material("top", (.62, .63, .635), .33, 1, aniso=.8, rings=.05)
+    lathe("body", [(1, 0, 0), (1, .1, .05), (.95, .60, .05), (.86, .68, .03), (.80, .70, 0)], body, n=720, flutes=36, lid=False); lathe("top", [(.805, .70, 0), (.79, .712, 0), (.74, .712, 0), (.72, .68, 0), (.004, .665, 0)], top)
 
 def lever(up):
     reset(2.45, 2.45, 160); floor(); nickel = material("nut", (.17, .175, .18), .3, 1); bright = material("bat", (.84, .85, .85), .18, 1)
@@ -166,7 +172,7 @@ def button(down):
     lathe("well", [(.775, .02, 0), (.77, .025, 0), (.004, .025, 0)], material("well", (.01, .01, .01), .8))
     lathe("cap", [(.70, 0, 0), (.70, z, 0), (.66, z + .05, 0), (.56, z + .055, 0), (.004, z + .03, 0)], material("cap", (.55, .035, .02) if down else (.78, .79, .79), .3, 1, aniso=.7, rings=.05, glow=.25 if down else 0))
 
-jobs = {"front": front, "lever_up": lambda: lever(True), "lever_down": lambda: lever(False), "button_up": lambda: button(False), "button_down": lambda: button(True)}
-jobs.update({"knob%d" % i: (lambda i=i: knob(i)) for i in range(8)}); jobs.update({"hub%d" % i: (lambda i=i: hub(i)) for i in range(5)})
+jobs = {"front": front, "thumb": thumb, "lever_up": lambda: lever(True), "lever_down": lambda: lever(False), "button_up": lambda: button(False), "button_down": lambda: button(True)}
+jobs.update({"knob%d" % i: (lambda i=i: knob(i)) for i in range(10)}); jobs.update({"hub%d" % i: (lambda i=i: hub(i)) for i in range(8)})
 for n, f in jobs.items():
     if not only or n in only: f(); shoot(n, n == "front")

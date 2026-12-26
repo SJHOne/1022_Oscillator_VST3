@@ -8,6 +8,6 @@ def sheet(name, count):
     w = each[0].width; s = Image.new("RGBA", (w * count, w))
     for i, e in enumerate(each): s.paste(e, (w * i, 0))
     s.save(os.path.join(dst, name + "s.png"), optimize=True)
-sheet("knob", 8); sheet("hub", 5)
+sheet("knob", 10); sheet("hub", 8)
 Image.open(os.path.join(src, "front.png")).convert("RGB").save(os.path.join(dst, "front.jpg"), quality=92)       # twice the size of the window as designed
-for n in ("lever_up", "lever_down", "button_up", "button_down"): Image.open(os.path.join(src, n + ".png")).save(os.path.join(dst, n + ".png"), optimize=True)
+for n in ("thumb", "lever_up", "lever_down", "button_up", "button_down"): Image.open(os.path.join(src, n + ".png")).save(os.path.join(dst, n + ".png"), optimize=True)
