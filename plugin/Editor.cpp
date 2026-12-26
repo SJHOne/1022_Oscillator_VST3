@@ -277,7 +277,7 @@ OscillatorEditor::OscillatorEditor (OscillatorProcessor& p) : AudioProcessorEdit
     presets.addItemList (OscillatorProcessor::presetNames(), 1); presets.setTextWhenNothingSelected ("Choose a starting point"); presets.setTitle ("Presets");
     presets.onChange = [this] { processor.usePreset (presets.getSelectedItemIndex()); };
     content.addAndMakeVisible (presets); presets.setBounds (x, y, w, 26); y += 44;
-    heading ("Keyboard");
+    keyboardY = y; heading ("Keyboard");
     row ("keys", "Keys"); row ("glide", "Glide, s"); row ("gate", "Start / stop, s"); y += 10;
     heading ("Wobble");
     row ("shape", "Shape"); row ("clock", "Timing"); row ("rate", "Free, c/s"); row ("beats", "Tempo, beats");
@@ -294,7 +294,11 @@ OscillatorEditor::OscillatorEditor (OscillatorProcessor& p) : AudioProcessorEdit
     startTimerHz (30);
 }
 
-void OscillatorEditor::timerCallback() { dial.repaint(); meter.repaint(); repaint (Rectangle<float> (480, 420, 150, 100).transformedBy (content.getTransform()).toNearestInt()); }
+void OscillatorEditor::timerCallback()
+{
+    const int heard = processor.notesHeard; glow = heard != notesSeen ? 12 : jmax (0, glow - 1); notesSeen = heard;
+    repaint (Rectangle<float> (panelWidth + 100, (float) keyboardY, 220, 22).transformedBy (content.getTransform()).toNearestInt());
+    dial.repaint(); meter.repaint(); repaint (Rectangle<float> (480, 420, 150, 100).transformedBy (content.getTransform()).toNearestInt()); }
 
 void OscillatorEditor::resized()
 {
@@ -338,6 +342,12 @@ void OscillatorEditor::paint (Graphics& g)
     const auto lamp = Rectangle<float> (16, 16).withCentre ({ 552, 446 });
     g.setColour (black); g.fillEllipse (lamp.expanded (2)); g.setColour (red.withMultipliedBrightness (0.35f + 0.9f * held)); g.fillEllipse (lamp);
     g.setColour (ink); g.drawText (held > 0.002f ? "-" + String (held * 50, 0) + " dB" : "Compressor", Rectangle<float> (90, 14).withCentre ({ 552, 466 }), Justification::centred);
+
+    // Lights for each note that arrives, whatever Keys is set to.
+    const int last = processor.lastNote; const auto midiLamp = Rectangle<float> (11, 11).withCentre ({ designWidth - 30.0f, (float) keyboardY + 10 });
+    g.setColour (black); g.fillEllipse (midiLamp.expanded (2)); g.setColour (lit.withMultipliedBrightness (glow > 0 ? 1.0f : 0.25f)); g.fillEllipse (midiLamp);
+    g.setColour (dim); g.setFont (FontOptions (13.0f));
+    g.drawText (last < 0 ? "no MIDI yet" : "MIDI  " + MidiMessage::getMidiNoteName (last, true, true, 3), designWidth - 150, keyboardY, 108, 20, Justification::centredRight);
 
     for (auto& [text, y] : headings)
     {

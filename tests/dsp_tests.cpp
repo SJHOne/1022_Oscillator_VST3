@@ -156,6 +156,12 @@ int main()
         e.noteOff (69, p); run (e, p, 0.1, sr); check (e.silent(), "stops when let go");
     }
     {
+        Engine e; e.prepare (sr); auto p = plain; p.keys = Keys::tune; p.dial = 1000; run (e, p, 0.1, sr); near (e.shownFrequency(), 1000, 0.01, "keys turn the dial: sounds before any key");
+        e.noteOn (57, p); run (e, p, 0.1, sr); e.noteOff (57, p); run (e, p, 0.1, sr); near (e.shownFrequency(), 220, 0.01, "stays where a key put it");
+        p.dial = 700; run (e, p, 0.2, sr); near (e.shownFrequency(), 700, 0.01, "a hand on the dial takes over again");
+        e.noteOn (69, p); run (e, p, 0.1, sr); near (e.shownFrequency(), 440, 0.01, "and then a key");
+    }
+    {
         // Fast notes, compared with the corners that the steady tone has anyway.
         Engine e; e.prepare (sr); auto p = plain; p.keys = Keys::play; Signal y;
         for (int k = 0; k < 40; ++k) { const int n = 60 + (k * 7) % 12; e.noteOn (n, p); auto a = run (e, p, 0.03, sr); e.noteOff (n, p); auto b = run (e, p, 0.02, sr); y.insert (y.end(), a.begin(), a.end()); y.insert (y.end(), b.begin(), b.end()); }

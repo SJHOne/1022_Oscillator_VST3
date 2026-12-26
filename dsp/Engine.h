@@ -62,6 +62,9 @@ public:
     double next (const Params& p, double external, double control)
     {
         // Where the dial stands.
+        // Whichever moved last has the dial: a key, or a hand.
+        if (p.keys == Keys::tune && ! fresh && p.dial != handAt) { note = -1; gliding = false; }
+        handAt = p.dial;
         const bool played = p.keys != Keys::off && note >= 0;
         const double wanted = played ? keyDial (note + bend) : toDial (p.dial);
         if (fresh) { dial = wanted; level = p.level; attenuator = p.attenuator; increment = p.increment; deviation = p.deviation; far = toDial (p.scanTo); }
@@ -134,7 +137,7 @@ private:
     std::vector<int> held;
     int note = -1;
     bool fresh = true, gliding = false;
-    double bend = 0, dial = 0, from = 0, travelled = 0, far = 1, increment = 0, deviation = 0, level = 0, attenuator = 0;
+    double bend = 0, handAt = 0, dial = 0, from = 0, travelled = 0, far = 1, increment = 0, deviation = 0, level = 0, attenuator = 0;
     double gate = 0, meter = 0, frequency = 0, mains = 0;
     uint32_t noise = 0x1022;
 };

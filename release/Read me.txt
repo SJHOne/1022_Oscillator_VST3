@@ -9,11 +9,12 @@ TO INSTALL
 3. Start your music program. If the plugins are not listed, scan for plugins again.
 
 THE INSTRUMENT plays from the keyboard, one note at a time. Set Modulation Frequency and Frequency Deviation for an alarm.
-Set Keys to Off, and the tone sounds all the time, as on the original.
+Set Keys to Ignored, and the tone sounds all the time, as on the original.
 
 THE EFFECT replaces the sound of its track with the oscillator. The track's own sound can do two things:
 - shake the tone: turn Modulation Frequency to Ext., and Deviation up;
 - turn the tone down: choose a Compressor Speed.
+To play it from a keyboard, send a MIDI track to it: keys turn the dial. The lamp beside "Keyboard" lights when notes arrive.
 It sounds as soon as it is loaded. Oscillator Stop silences it.
 
 LICENCE

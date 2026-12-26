@@ -70,5 +70,6 @@ private:
     juce::OwnedArray<Toggle> toggles;
     std::vector<Caption> captions;
     std::vector<std::pair<juce::String, int>> headings;
+    int notesSeen = 0, glow = 0, keyboardY = 0;
     juce::TooltipWindow tips { this };
 };

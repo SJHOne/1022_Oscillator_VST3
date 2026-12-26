@@ -38,6 +38,7 @@ public:
 
     juce::AudioProcessorValueTreeState state;
     std::atomic<float> shownHz { 0 }, shownDial { 0 }, shownMeter { 0 }, shownReduction { 0 };
+    std::atomic<int> notesHeard { 0 }, lastNote { -1 };       // for the lamp that shows MIDI arriving
 
 private:
     static BusesProperties makeBuses();

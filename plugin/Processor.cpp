@@ -46,7 +46,7 @@ static AudioProcessorValueTreeState::ParameterLayout makeParameters()
     toggle ("scan", "Automatic Scanning", false);
 
     // Additions.
-    choice ("keys", "Keyboard", { "Off", "Plays notes", "Turns the dial" }, OscillatorProcessor::instrument ? 1 : 0);
+    choice ("keys", "Keyboard", { "Ignored", "Plays notes", "Turns the dial" }, OscillatorProcessor::instrument ? 1 : 2);
     number ("glide", "Glide", NormalisableRange<float> (0, 5, 0, 0.3f), 0, "s", 2);
     number ("gate", "Start and Stop Time", NormalisableRange<float> (0.001f, 1, 0, 0.3f), 0.005f, "s", 3);
     choice ("shape", "Wobble Shape", { "Saw up", "Saw down", "Sine", "Triangle" }, 0);
@@ -96,6 +96,7 @@ bfo::Params OscillatorProcessor::readParams (double bpm) const
 
 void OscillatorProcessor::midi (const MidiMessage& m, const bfo::Params& p)
 {
+    if (m.isNoteOn()) { lastNote = m.getNoteNumber(); ++notesHeard; }
     if (m.isNoteOn()) engine.noteOn (m.getNoteNumber(), p);
     else if (m.isNoteOff()) engine.noteOff (m.getNoteNumber(), p);
     else if (m.isAllNotesOff() || m.isAllSoundOff()) engine.allNotesOff();

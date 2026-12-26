@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(Oscillator1022 VERSION 0.1.0 LANGUAGES C CXX)
+project(Oscillator1022 VERSION 0.1.1 LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -61,6 +61,17 @@ if(BFO_BUILD_PLUGIN)
   get_target_property(osc_fx_vst3 Osc1022FX_VST3 JUCE_PLUGIN_ARTEFACT_FILE)
   add_test(NAME host_instrument COMMAND host_test "${osc_vst3}" instrument)
   add_test(NAME host_effect COMMAND host_test "${osc_fx_vst3}" effect)
+
+  juce_add_console_app(midi_test PRODUCT_NAME "midi_test")
+  target_sources(midi_test PRIVATE tests/midi_test.cpp)
+  target_compile_definitions(midi_test PRIVATE
+    JUCE_PLUGINHOST_VST3=1 JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0)
+  target_link_libraries(midi_test PRIVATE juce::juce_audio_processors
+    juce::juce_recommended_config_flags)
+
+  add_dependencies(midi_test Osc1022_VST3 Osc1022FX_VST3)
+  add_test(NAME midi_instrument COMMAND midi_test "${osc_vst3}" instrument)
+  add_test(NAME midi_effect COMMAND midi_test "${osc_fx_vst3}" effect)
 
   juce_add_console_app(ui_snapshot PRODUCT_NAME "ui_snapshot")
   target_sources(ui_snapshot PRIVATE tests/ui_snapshot.cpp)
