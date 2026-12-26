@@ -39,7 +39,7 @@ Write-Host "`n== Pack" -ForegroundColor Cyan
 $folder = 'build\release\1022 Oscillator'
 if (Test-Path $folder) { Remove-Item -Recurse -Force $folder }; if (Test-Path $zip) { Remove-Item -Force $zip }
 New-Item -ItemType Directory -Force $folder | Out-Null
-$plugins | ForEach-Object { Copy-Item -Recurse $_ $folder }; Copy-Item 'release\Read me.txt' $folder; Copy-Item LICENSE "$folder\LICENSE.txt"; Copy-Item NOTICE "$folder\NOTICE.txt"
+$plugins | ForEach-Object { Copy-Item -Recurse $_ $folder }; Copy-Item 'release\Read me.txt' $folder; Copy-Item 'manual\1022 Oscillator Manual.pdf' $folder; Copy-Item LICENSE "$folder\LICENSE.txt"; Copy-Item NOTICE "$folder\NOTICE.txt"
 Compress-Archive -Path $folder -DestinationPath $zip
 Write-Host "The zip is $((Get-Item $zip).FullName)" -ForegroundColor Green
 if ($NoUpload) { exit 0 }

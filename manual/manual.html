@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><title>1022 Oscillator Manual</title>
+<style>
+@page { size: A4; margin: 17mm 17mm 18mm; @bottom-center { content: counter(page); font: 9pt "Segoe UI"; color: #6b6f68; } }
+@page cover { margin: 0; @bottom-center { content: none; } }
+* { box-sizing: border-box; } html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font: 10pt/1.44 "Segoe UI", sans-serif; color: #23261f; margin: 0; }
+.cover { page: cover; height: 296mm; background: #2c2e30; color: #efe8d6; text-align: center; padding-top: 48mm; break-after: page; }
+.cover img { width: 92mm; } .cover h1 { font: 700 35pt Georgia, serif; margin: 16mm 0 2mm; color: #efe8d6; border: 0; break-before: auto; } .cover p { font-size: 13pt; margin: 2mm; color: #c9c5b3; }
+h1 { font: 700 22pt Georgia, serif; color: #35551d; break-before: page; margin: 0 0 4mm; padding-bottom: 2mm; border-bottom: 1.2mm solid #d9992b; }
+h2 { font: 700 14pt Georgia, serif; color: #35551d; margin: 7mm 0 2mm; break-after: avoid; } h3 { font-size: 10.8pt; margin: 4.5mm 0 1mm; break-after: avoid; }
+p { margin: 0 0 2.4mm; orphans: 3; widows: 3; } li { margin-bottom: 1.1mm; } ul, ol { margin: 0 0 3mm; padding-left: 6mm; } li { break-inside: avoid; }
+b.k { background: #ebe4cf; border: .25mm solid #b5ad94; border-radius: 1mm; padding: 0 1.3mm; font-weight: 600; font-size: 9.3pt; white-space: nowrap; }
+figure { margin: 3mm 0 3mm; break-inside: avoid; } .pic { position: relative; line-height: 0; } .pic img { width: 100%; border-radius: 1.2mm; }
+.pic i { position: absolute; transform: translate(-50%,-50%); width: 4.7mm; height: 4.7mm; border-radius: 50%; background: #c8322b; border: .35mm solid #fff; color: #fff; font: 700 7.6pt/4mm "Segoe UI"; text-align: center; }
+figcaption { font-size: 9pt; color: #5d6158; margin-top: 1.5mm; line-height: 1.35; }
+.keys { display: flex; gap: 8mm; } .keys ol { flex: 1; font-size: 9.4pt; line-height: 1.38; list-style: none; padding: 0; margin: 0 0 2mm; } .keys li { padding-left: 7mm; position: relative; }
+.keys li::before { content: attr(data-n); position: absolute; left: 0; top: .3mm; width: 4.8mm; height: 4.8mm; border-radius: 50%; background: #c8322b; color: #fff; font: 700 8pt/4.8mm "Segoe UI"; text-align: center; }
+table { border-collapse: collapse; width: 100%; margin: 1mm 0 4mm; font-size: 9.6pt; } td, th { text-align: left; vertical-align: top; padding: 1.3mm 2.5mm; border-bottom: .2mm solid #d3cfbf; } th { background: #35551d; color: #fff; } tr { break-inside: avoid; }
+.note { background: #f3eedd; border-left: 1.2mm solid #d9992b; padding: 2.2mm 4mm; margin: 3mm 0 4mm; break-inside: avoid; } .note p:last-child { margin: 0; }
+h1.on { break-before: auto; margin-top: 11mm; } td:first-child { white-space: nowrap; } td.w { white-space: normal; }
+.toc { list-style: none; padding: 0; } .toc li { display: flex; margin: 0 0 1.6mm; } .toc a { color: inherit; text-decoration: none; } .toc .dots { flex: 1; border-bottom: .3mm dotted #999; margin: 0 2mm 1.4mm; } .toc .sub { padding-left: 7mm; font-size: 9.6pt; margin-bottom: .7mm; }
+.tight td, .tight th { padding-top: .5mm; padding-bottom: .5mm; }
+</style></head><body>
+
+<section class="cover"><img src="images/dial.jpg" alt="" style="width:112mm;border-radius:2mm"><h1>1022 Oscillator</h1><p>Manual</p><p style="margin-top:12mm;font-size:10.5pt">A beat frequency oscillator, after the laboratory instrument<br>whose wobble made science fiction alarms</p></section>
+
+<h1 class="plain">Contents</h1>
+<contents></contents>
+
+<h1>Start here</h1>
+<p>The 1022 Oscillator makes one tone, and lets you do unusual things to it. A single dial covers everything from a hum to the limit of hearing. The tone can wobble, swoop, slide between keys, pass through zero, or be pushed about by another sound. It is modelled on the Brüel &amp; Kjær Type 1022, a test instrument for laboratories, from its instruction manual.</p>
+
+<h2>Two plugins</h2>
+<table><tr><th>Plugin</th><th>Where it goes</th><th>What drives it</th></tr>
+<tr><td>1022 Oscillator</td><td>An instrument track</td><td>The keyboard. It plays one note at a time</td></tr>
+<tr><td>1022 Oscillator FX</td><td>An insert on an audio track</td><td>The track’s own sound, which can shake the tone or turn it down</td></tr></table>
+<p>The window is the same in both.</p>
+
+<h2>Installing</h2>
+<ol>
+<li>Close your music program.</li>
+<li>Copy both <b>.vst3</b> folders to <b>%LOCALAPPDATA%\Programs\Common\VST3</b>. Paste that line into the address bar of File Explorer to go there. Make the folder if it is missing.</li>
+<li>Start your music program. If the plugins are not listed, scan for plugins again.</li>
+</ol>
+<p>It needs 64-bit Windows 10 or later. The plugins are not digitally signed.</p>
+
+<h2>Hear something first</h2>
+<ol>
+<li>Put <b>1022 Oscillator</b> on an instrument track.</li>
+<li>In <b>Presets</b>, choose <b>Science fiction alarm</b>, and hold a key.</li>
+<li>Turn <b>Modulation Frequency</b> to change how fast it wobbles, and <b>Frequency Deviation</b> to change how far.</li>
+<li>Choose <b>Sliding keys</b>, and play two notes one after another.</li>
+<li>Choose <b>One turn of the wrist</b>, and hold a key: the motor sweeps up from it and back.</li>
+</ol>
+<div class="note"><p><b>Take care of your ears and loudspeakers.</b> This is a pure tone up to 20,000 cycles a second. It starts quietly, with the <b>Attenuator</b> at −20 dB. Leave it there until you know what a setting does.</p></div>
+
+<h1>The window</h1>
+<fig src="window" marks="275,115 320,421 230,466 130,350 118,500 152,592 86,674 252,664 410,664 548,343 585,446 546,672 546,133 122,180 740,34 846,106 750,106 737,237 794,461 724,592">The Science fiction alarm, with a key held. The black pointer is the dial’s setting, and the red one is the tone.</fig>
+<ol class="key">
+<li><b>Meter:</b> the level before the attenuator.</li>
+<li><b>Main dial:</b> 20 to 20,000 cycles a second. The number in the middle is the tone now. The red pointer shows when it is away from the dial.</li>
+<li><b>Increment scale,</b> set by Frequency Increment.</li>
+<li><b>Frequency Increment</b> adds or removes 50 cycles.</li>
+<li><b>1000 c/s Ref. Signal:</b> a steady 1,000 cycles. With <b>Plays notes</b>, hold a key.</li>
+<li><b>Oscillator Stop</b> silences the tone without a click.</li>
+<li><b>Modulation Frequency:</b> wobbles a second, or <b>Ext.</b> for an outside sound.</li>
+<li><b>Frequency Deviation:</b> how far the tone wobbles, in cycles either way.</li>
+<li><b>Compressor Speed:</b> how quickly an outside sound turns the tone down.</li>
+<li><b>Compressor Voltage:</b> how strongly it does so.</li>
+<li><b>Compressor lamp:</b> lights while the tone is being turned down, and shows by how much.</li>
+<li><b>Output Level:</b> continuous.</li>
+<li><b>Attenuator:</b> the same, in steps of 10 dB.</li>
+<li><b>Automatic Scanning:</b> starts the motor that turns the dial.</li>
+<li><b>Presets:</b> ten starting points.</li>
+<li><b>MIDI lamp:</b> lights when a note arrives, and names it. Middle C is C3.</li>
+<li><b>Keyboard</b> settings.</li>
+<li><b>Wobble</b> settings.</li>
+<li><b>Scanning motor</b> settings.</li>
+<li><b>Other.</b></li>
+</ol>
+<p>The aluminium panel follows the real one. The dark panel holds what we added: the original had no keyboard and one shape of wobble, and its motor was a separate machine.</p>
+
+<h2>Working the controls</h2>
+<ul>
+<li><b>Main dial:</b> drag round it, or use the wheel. Hold Shift to go five times finer. Double-click to type a frequency.</li>
+<li><b>Knobs:</b> drag up or down. Double-click for the standard setting.</li>
+<li><b>Numbers</b> on the dark panel can be typed.</li>
+<li><b>Size:</b> drag the bottom right corner. The window keeps its shape.</li>
+<li><b>Automation:</b> every control can be automated from your music program.</li>
+</ul>
+
+<h1 class="on">Playing it</h1>
+<h2>What the keys do</h2>
+<table><tr><th>Keys</th><th>What happens</th></tr>
+<tr><td>Plays notes</td><td>The tone sounds while a key is down, at that key’s pitch. The standard for the instrument</td></tr>
+<tr><td>Turns the dial</td><td>A key moves the tone to its pitch, and it goes on sounding. Move the dial, and the dial takes over again. The standard for the effect</td></tr>
+<tr><td>Ignored</td><td>The tone sounds all the time, at the dial’s setting, as on the original</td></tr></table>
+<ul>
+<li>The newest key wins. Let it go while another is held, and the tone returns to that one.</li>
+<li><b>Glide</b> is the time a slide takes from one key to the next. It starts and ends gently, like a hand turning the dial.</li>
+<li><b>Start / stop</b> is how long the tone takes to come and go. Very short times may click on low notes.</li>
+<li>Pitch bend reaches two semitones either way. Key velocity is not used.</li>
+</ul>
+
+<h2>The wobble</h2>
+<p>Set <b>Modulation Frequency</b> to a number and <b>Frequency Deviation</b> above 0. The deviation is in cycles, so the same setting is a slight shake on a high note and a huge lurch on a low one.</p>
+<table><tr><th>Setting</th><th>What it does</th></tr>
+<tr><td>Shape</td><td class="w">The real one made a saw-tooth. <b>Saw up</b> climbs and drops back, <b>Saw down</b> falls and jumps up. <b>Sine</b> and <b>Triangle</b> go smoothly both ways</td></tr>
+<tr><td>Timing</td><td class="w"><b>Panel</b> uses the marked speeds. <b>Free</b> uses the <b>Free</b> slider. <b>Tempo</b> follows the song, with <b>Tempo, beats</b> to each wobble</td></tr>
+<tr><td>Deviation follows the note</td><td class="w">Makes the wobble the same musical distance on every note. The markings are then true at 1,000 cycles</td></tr>
+<tr><td>Starts afresh with each key</td><td class="w">Each note begins at the start of a wobble, and at the start of a scan</td></tr></table>
+<div class="note"><p><b>No wobble?</b> With <b>Free</b> or <b>Tempo</b>, the Modulation Frequency knob must still point to a number. At <b>Off</b> there is none, and at <b>Ext.</b> it waits for an outside sound.</p></div>
+
+<h2>Through zero</h2>
+<p>The tone is the difference between two oscillators far too high to hear. If the wobble is wider than the pitch, the difference shrinks to nothing and then grows again on the other side. You hear the tone dive to the bottom and bounce back up. Choose the preset <b>Through zero</b>, set <b>Keys</b> to <b>Ignored</b>, and turn the dial slowly between 20 and 300. From the keyboard, use the lowest keys.</p>
+<p>The increment does the same: with the dial at 20, an increment of −50 gives 30 cycles, not −30.</p>
+
+<h2>The scanning motor</h2>
+<p>Turn on <b>Automatic Scanning</b>, and the tone travels from the dial’s setting, or from the key held, to <b>From dial to</b>. <b>Seconds</b> is the time for one trip.</p>
+<ul>
+<li><b>Once</b> goes there and stays. <b>Repeat</b> goes there and jumps back. <b>There and back</b> returns the way it came.</li>
+<li>For a sweep downwards, set the far end below the dial.</li>
+</ul>
+
+<h2>Other settings</h2>
+<ul>
+<li><b>Start afresh when the song plays</b> resets the wobble and the scan whenever the song starts or jumps, so that the same place always sounds the same.</li>
+<li><b>Hum and noise</b> adds a little of both, 70 dB down, as the original’s specification gives.</li>
+</ul>
+
+<h1 class="on">Driving it with another sound</h1>
+<p>In the effect, the track’s own sound drives the oscillator. You do not hear that sound itself.</p>
+<h2>Shake the tone</h2>
+<ol>
+<li>Put <b>1022 Oscillator FX</b> on a track with speech, drums or a slow synthesiser.</li>
+<li>Choose the preset <b>Shaken by the input</b>. It turns Modulation Frequency to <b>Ext.</b> and Deviation to 250.</li>
+<li>Set the dial by ear. Louder sounds push the tone further.</li>
+</ol>
+<h2>Turn the tone down</h2>
+<ol>
+<li>Choose <b>Ducked by the input</b>. The tone now drops whenever the track is loud.</li>
+<li><b>Compressor Speed</b> is in decibels a second. At 30 the tone sinks slowly, and at 1,000 it ducks at once.</li>
+<li><b>Compressor Voltage</b> sets how loud the track must be. Quiet sounds do nothing. The limit is 50 dB.</li>
+</ol>
+<h2>Play the effect from a keyboard</h2>
+<p>Send a MIDI track to the effect. Keys then turn its dial, and the lamp beside <b>Keyboard</b> lights as notes arrive. The effect sounds as soon as it is loaded; <b>Oscillator Stop</b> silences it.</p>
+<h2>Side-chains into the instrument</h2>
+<p>The instrument has two side-chain inputs of its own, <b>Ext. Mod.</b> and <b>Compressor</b>, which are off at first. Not every music program can feed side-chains to an instrument. If yours cannot, use the effect.</p>
+
+<h1>Things to try</h1>
+<h2>The presets</h2>
+<table class="tight"><tr><th>Preset</th><th>What it shows</th></tr>
+<tr><td>Test tone</td><td>Everything at its standard setting</td></tr>
+<tr><td>Science fiction alarm</td><td>A saw-tooth climbing four times a second, 250 cycles either way</td></tr>
+<tr><td>Falling alarm</td><td>The same idea, falling, 2.5 times a second</td></tr>
+<tr><td>Room warble</td><td>A gentle warble for finding echoes in a room</td></tr>
+<tr><td>One turn of the wrist</td><td>The motor, up and back in six seconds</td></tr>
+<tr><td>Through zero</td><td>A wobble wider than the pitch</td></tr>
+<tr><td>Clicks near zero</td><td>A tone so low that it falls apart into beats</td></tr>
+<tr><td>Sliding keys</td><td>A lead voice with glide and light vibrato</td></tr>
+<tr><td>Ducked by the input</td><td>For the effect: the compressor</td></tr>
+<tr><td>Shaken by the input</td><td>For the effect: outside modulation</td></tr></table>
+<p>In the instrument, all of these sound at the pitch of the key you hold. To hear them at the frequency on the dial, as <b>Through zero</b> and <b>Clicks near zero</b> are meant to be, set <b>Keys</b> to <b>Ignored</b>.</p>
+
+<h2>An alarm for a control room</h2>
+<ol>
+<li>Choose <b>Science fiction alarm</b> and hold a key near the middle of the keyboard.</li>
+<li>Set <b>Timing</b> to <b>Tempo</b> and <b>Tempo, beats</b> to 1/2, so that it fits the music.</li>
+<li>Change <b>Shape</b> to <b>Saw down</b> for something in worse trouble.</li>
+<li>Add a short plate or room echo after it.</li>
+</ol>
+<h2>A flying saucer</h2>
+<ol>
+<li>Set <b>Keys</b> to <b>Ignored</b> and the dial to about 400.</li>
+<li>Choose <b>Sine</b>, a Modulation Frequency of 6.3, and a Deviation of 100.</li>
+<li>Turn the dial slowly by hand, or automate it, up to 1,500 and down again.</li>
+</ol>
+<h2>A long dive</h2>
+<ol>
+<li>Set <b>Keys</b> to <b>Ignored</b>, the dial to 8,000, and <b>From dial to</b> to 30.</li>
+<li>Set <b>Travel</b> to <b>Once</b> and <b>Seconds</b> to 12, and turn on <b>Automatic Scanning</b>.</li>
+<li>Turn on <b>Hum and noise</b>, and record it to tape or through a tape echo.</li>
+</ol>
+
+<h1>True to the original, and not</h1>
+<h2>From the instruction manual</h2>
+<ul>
+<li>The dial’s range and logarithmic scale, and the increment of 50 cycles either way.</li>
+<li>The marked modulation speeds, deviations and compressor speeds, and the saw-tooth.</li>
+<li>The amount of distortion at each pitch, and of hum and noise.</li>
+<li>The shape of the compressor’s curve, and its range.</li>
+</ul>
+<h2>Our guesses</h2>
+<ul>
+<li>Which way the saw-tooth ran: the manual does not say, so both are offered.</li>
+<li>How the distortion divides between harmonics, and the noise between hum and hiss.</li>
+<li>That the tone passes through zero and rises again. This follows from how such an oscillator works, but the manual does not describe it.</li>
+</ul>
+<h2>Left out</h2>
+<ul><li>Matching to different loads, calibration against the mains, and a rise of about 10 dB that the real one gives when its compressor is switched in.</li></ul>
+<p>The BBC Radiophonic Workshop had an oscillator of this kind, known as the Wobbulator. It may have been a larger model than the 1022, so this is a model of the 1022 and not of the Workshop’s own.</p>
+
+<h1 class="on">If something is wrong</h1>
+<table><tr><th>What happens</th><th>What to look at</th></tr>
+<tr><td>No sound at all</td><td class="w"><b>Oscillator Stop</b> must be up, <b>Output Level</b> above 0, and the <b>Attenuator</b> above about −40. With <b>Plays notes</b>, hold a key</td></tr>
+<tr><td>Keys do nothing</td><td class="w">Watch the lamp beside <b>Keyboard</b>. If it stays dark, notes are not reaching the plugin: check the track’s MIDI input and its monitor or record button. If it lights, check that <b>Keys</b> is not at <b>Ignored</b></td></tr>
+<tr><td>The dial does nothing</td><td class="w">With <b>Plays notes</b>, the keys set the pitch. Choose <b>Turns the dial</b> or <b>Ignored</b></td></tr>
+<tr><td>It will not stop</td><td class="w">With <b>Ignored</b> or <b>Turns the dial</b>, the tone goes on for ever. Press <b>Oscillator Stop</b>, or automate it</td></tr>
+<tr><td>The pitch never changes</td><td class="w"><b>1000 c/s Ref. Signal</b> is on</td></tr></table>
+
+<h2>Licence</h2>
+<p>Copyright © 2026 Stephen Hobley. Free software, with no warranty, under the GNU Affero General Public License, version 3. An independent tribute, not made or endorsed by Brüel &amp; Kjær or the BBC.</p>
+</body></html>

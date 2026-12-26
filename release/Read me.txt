@@ -8,6 +8,8 @@ TO INSTALL
    (Paste that line into the address bar of File Explorer.)
 3. Start your music program. If the plugins are not listed, scan for plugins again.
 
+The manual is "1022 Oscillator Manual.pdf", beside this file.
+
 THE INSTRUMENT plays from the keyboard, one note at a time. Set Modulation Frequency and Frequency Deviation for an alarm.
 Set Keys to Ignored, and the tone sounds all the time, as on the original.
 

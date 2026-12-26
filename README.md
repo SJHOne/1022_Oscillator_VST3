@@ -9,12 +9,15 @@ A beat frequency oscillator, modelled on the Brüel & Kjær Type 1022 from its i
 
 Not made or endorsed by Brüel & Kjær or the BBC.
 
+The manual is `manual/1022 Oscillator Manual.pdf`.
+
 ## Code
 - `dsp/` the oscillator, plain C++17, no JUCE
 - `plugin/` JUCE 9 plugins and window
 - `art/` the metalwork: `render.py` models and renders it in Blender, `pack.py` gathers it into `art/images`, which is built in (`plugin/Art.h`). Everything that never moves is one picture; each moving part is one picture or one sheet, shared by all the controls like it.
   Blender is needed only to change it: `blender -b --factory-startup -P art/render.py -- build/art`, then `python art/pack.py build/art` (needs Pillow)
 - `tests/` oscillator tests, VST3 host test, window test and snapshot
+- `manual/` the manual: words in `manual.html`, made into the PDF by `build.py` (needs Pillow, pypdf, and Chrome or Edge). For a new picture, `ui_snapshot build/manual/window.png 2`, then `python manual/build.py build/manual`
 - `release/` the release script and the words that go with it
 
 ## Building
