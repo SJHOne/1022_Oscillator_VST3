@@ -4,7 +4,7 @@ A beat frequency oscillator, modelled on the Brüel & Kjær Type 1022 from its i
 - **1022 Oscillator**, an instrument played from the keyboard, with optional side-chains for Ext. Mod. and the compressor.
 - **1022 Oscillator FX**, an effect. The track's own sound goes to both of those sockets.
 
-Not made or endorsed by Brüel & Kjær or the BBC. Plan and sources: `IMPLEMENTATION_PLAN.md`.
+Not made or endorsed by Brüel & Kjær or the BBC.
 
 ## Code
 - `dsp/` the oscillator, plain C++17, no JUCE
