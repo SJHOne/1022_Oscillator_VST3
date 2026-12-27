@@ -1,4 +1,6 @@
-The first release: a beat frequency oscillator for 64-bit Windows, after the laboratory instrument whose wobble made science fiction alarms. An instrument and an effect, both VST3.
+**New in 0.2.3:** the maker's name is now Radiophonic Instruments, the same for the whole family, so that your music program can list them together. It sounds the same as before, and your songs will find it as usual.
+
+A beat frequency oscillator for 64-bit Windows, after the laboratory instrument whose wobble made science fiction alarms. An instrument and an effect, both VST3.
 
 - One dial from 20 to 20,000 cycles a second, and the original's saw-tooth wobble, which can swing right through zero
 - A front of rendered aluminium, with black Bakelite knobs
