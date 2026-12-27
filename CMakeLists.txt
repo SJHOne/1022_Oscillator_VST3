@@ -34,7 +34,7 @@ if(BFO_BUILD_PLUGIN)
   function(bfo_add_plugin target name code synth categories)
     juce_add_plugin(${target}
       PRODUCT_NAME "${name}"
-      COMPANY_NAME "1022 Oscillator Project"
+      COMPANY_NAME "Radiophonic Instruments"     # shared by all of them, so that hosts can list them together
       BUNDLE_ID "local.oscillator1022.${target}"
       PLUGIN_MANUFACTURER_CODE Hbfo
       PLUGIN_CODE ${code}
